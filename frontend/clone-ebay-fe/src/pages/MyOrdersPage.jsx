@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyOrders, cancelOrder } from '../api/orderApi';
 import { useToast } from '../components/Toast';
-import { formatCurrency } from '../utils/formatUtils';
-import { normalizeProductImageUrl } from '../utils/imageUtils';
+import { formatCurrency } from '../utils/format';
+import { normalizeProductImageUrl } from '../utils/image';
 import './MyOrdersPage.css';
 
 const PAGE_SIZE = 50;
