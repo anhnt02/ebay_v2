@@ -63,6 +63,7 @@ public static class OrderMapper
             addressChangeCount: order.addressChangeCount,
             lastAddressChangedAt: order.lastAddressChangedAt,
             totalItems: order.OrderItem.Sum(x => x.quantity ?? 0),
+            trackingNumber: order.ShippingInfo?.OrderByDescending(x => x.id).FirstOrDefault()?.trackingNumber,
             items: order.OrderItem.Select(ToItemDto).ToList(),
             payments: order.Payment.Select(ToPaymentDto).ToList()
         );

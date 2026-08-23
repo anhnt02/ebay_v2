@@ -22,7 +22,23 @@ const MyOrdersPage = () => {
   const [activeTab, setActiveTab] = useState('ALL');
   const [currentPage, setCurrentPage] = useState(1);
   const { orders, loading, error, refreshOrders } = useMyOrders(currentPage, 50);
-  const [actionLoadingId, setActionLoadingId] = useState(false);
+  const [actionLoadingId, setActionLoadingId] = useState(null);
+
+  const getEstimatedDeliveryRange = (orderDate) => {
+    if (!orderDate) return "Estimated delivery unknown";
+    const date = new Date(orderDate);
+    const minDays = 3;
+    const maxDays = 7;
+    
+    const minDate = new Date(date);
+    minDate.setDate(date.getDate() + minDays);
+    
+    const maxDate = new Date(date);
+    maxDate.setDate(date.getDate() + maxDays);
+    
+    const options = { weekday: 'short', month: 'short', day: 'numeric' };
+    return `Estimated delivery ${minDate.toLocaleDateString('en-US', options)} - ${maxDate.toLocaleDateString('en-US', options)}`;
+  };
   const { showSuccess, showError } = useToast();
 
   const filteredOrders = useMemo(() => {
@@ -131,16 +147,48 @@ const MyOrdersPage = () => {
                  </div>
 
                  <div className="my-order-card-body">
-                   <div className="my-order-items">
-                     {order.items?.map(item => (
-                       <div className="my-order-item" key={item.id}>
-                         <img src={normalizeProductImageUrl(item.thumbnailUrl) || getPlaceholderImage()} alt={item.productTitle} />
-                         <div className="my-order-item-details">
-                           <Link to={`/products/${item.productId}`} className="my-order-item-title">{item.productTitle}</Link>
-                           <span className="my-order-item-qty">Qty: {item.quantity}</span>
+                   <div className="my-order-items-wrapper">
+                     <div className="my-order-items">
+                       {order.items?.map(item => (
+                         <div className="my-order-item" key={item.id}>
+                           <img src={normalizeProductImageUrl(item.thumbnailUrl) || getPlaceholderImage()} alt={item.productTitle} />
+                           <div className="my-order-item-details">
+                             <Link to={`/products/${item.productId}`} className="my-order-item-title">{item.productTitle}</Link>
+                             <span className="my-order-item-qty">Qty: {item.quantity}</span>
+                           </div>
                          </div>
-                       </div>
-                     ))}
+                       ))}
+                     </div>
+                     
+                     <div className="my-order-tracking-preview">
+                       {order.status === 'DELIVERED' && (
+                          <div className="tracking-status-box delivered">
+                            <span className="tracking-icon">✅</span>
+                            <div className="tracking-text">
+                              <strong>Delivered</strong>
+                              {order.trackingNumber && <div>Tracking number: <Link to={`/orders/${order.id}/tracking`}>{order.trackingNumber}</Link></div>}
+                            </div>
+                          </div>
+                       )}
+                       {order.status === 'SHIPPED' && (
+                          <div className="tracking-status-box shipped">
+                            <span className="tracking-icon">ℹ️</span>
+                            <div className="tracking-text">
+                              <strong>{getEstimatedDeliveryRange(order.orderDate)}</strong>
+                              {order.trackingNumber && <div>Tracking number: <Link to={`/orders/${order.id}/tracking`}>{order.trackingNumber}</Link></div>}
+                            </div>
+                          </div>
+                       )}
+                       {order.status === 'PROCESSING' && (
+                          <div className="tracking-status-box processing">
+                            <span className="tracking-icon">ℹ️</span>
+                            <div className="tracking-text">
+                              <strong>{getEstimatedDeliveryRange(order.orderDate)}</strong>
+                              <div>Seller is preparing your order</div>
+                            </div>
+                          </div>
+                       )}
+                     </div>
                    </div>
                    
                    <div className="my-order-actions">

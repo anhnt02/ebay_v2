@@ -121,6 +121,7 @@ public sealed class OrderService : IOrderService
             .Include(x => x.buyer)
             .Include(x => x.OrderItem).ThenInclude(x => x.product).ThenInclude(x => x!.seller)
             .Include(x => x.Payment)
+            .Include(x => x.ShippingInfo)
             .Where(x => x.buyerId == buyerId)
             .OrderByDescending(x => x.orderDate)
             .ThenByDescending(x => x.id);

@@ -91,6 +91,7 @@ public record OrderSummaryDto(
     int addressChangeCount,
     DateTime? lastAddressChangedAt,
     int totalItems,
+    string? trackingNumber,
     IReadOnlyList<OrderItemSummaryDto> items,
     IReadOnlyList<PaymentSummaryDto> payments
 )
